@@ -67,18 +67,13 @@ public class GitHubClient {
                     }
                     
                     if (ex.getStatusCode().value() == 403) {
-                        String rateLimitRemaining = ex.getHeaders() != null ? ex.getHeaders().getFirst("X-RateLimit-Remaining") : null;
-                        if ("0".equals(rateLimitRemaining)) {
-                            // Let Rate Limit error bubble up
-                            return Mono.<java.util.List<User>>error(ex);
-                        }
-                        log.warn("Cannot fetch collaborators for repository {}/{} (Forbidden: likely missing push access). Skipping.", owner, repo);
-                        return Mono.just(java.util.Collections.<User>emptyList());
+                        // Bubble up the 403 Forbidden error so the user knows their token lacks push access
+                        return Mono.<java.util.List<User>>error(ex);
                     }
                     
                     if (ex.getStatusCode().value() == 404) {
-                        log.warn("Cannot fetch collaborators for repository {}/{} (Not Found). Skipping.", owner, repo);
-                        return Mono.just(java.util.Collections.<User>emptyList());
+                        // Bubble up 404 Not Found as well if the repo is inaccessible
+                        return Mono.<java.util.List<User>>error(ex);
                     }
                     
                     return Mono.<java.util.List<User>>error(ex);

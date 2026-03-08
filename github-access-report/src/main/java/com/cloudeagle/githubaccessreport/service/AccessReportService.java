@@ -25,23 +25,15 @@ public class AccessReportService {
     public Mono<AccessReportResponse> generateAccessReport(String organization) {
         log.info("Generating access report for organization: {}", organization);
 
-        // Map to store User Login -> List of Repository Names
-        Map<String, List<String>> userAccessMap = new ConcurrentHashMap<>();
-
         return gitHubClient.getAllRepositories(organization)
-                .flatMap(repo -> {
-                    log.debug("Processing repository: {}", repo.name());
-                    return gitHubClient.getAllCollaborators(organization, repo.name())
-                            .doOnNext(user -> {
-                                userAccessMap.computeIfAbsent(user.login(), k -> new ArrayList<>())
-                                        .add(repo.name());
-                            });
-                }, 10) // Concurrency limit to avoid overwhelming GitHub API rate limits
-                .then(Mono.fromCallable(() -> {
+                .flatMap(repo -> gitHubClient.getAllCollaborators(organization, repo.name())
+                        .map(user -> Map.entry(user.login(), repo.name())), 10)
+                .collectMultimap(Map.Entry::getKey, Map.Entry::getValue)
+                .map(userAccessMap -> {
                     List<AccessReportResponse.UserAccess> reportList = userAccessMap.entrySet().stream()
-                            .map(entry -> new AccessReportResponse.UserAccess(entry.getKey(), entry.getValue()))
+                            .map(entry -> new AccessReportResponse.UserAccess(entry.getKey(), new ArrayList<>(entry.getValue())))
                             .collect(Collectors.toList());
                     return new AccessReportResponse(organization, reportList);
-                }).subscribeOn(Schedulers.boundedElastic()));
+                });
     }
 }
