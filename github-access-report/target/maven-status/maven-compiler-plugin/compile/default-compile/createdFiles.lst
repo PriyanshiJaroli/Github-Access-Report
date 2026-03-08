@@ -1,0 +1,10 @@
+com\cloudeagle\githubaccessreport\exception\GlobalExceptionHandler.class
+com\cloudeagle\githubaccessreport\model\AccessReportResponse$UserAccess.class
+com\cloudeagle\githubaccessreport\config\GitHubConfig.class
+com\cloudeagle\githubaccessreport\service\AccessReportService.class
+com\cloudeagle\githubaccessreport\model\User.class
+com\cloudeagle\githubaccessreport\controller\AccessReportController.class
+com\cloudeagle\githubaccessreport\client\GitHubClient.class
+com\cloudeagle\githubaccessreport\GithubAccessReportApplication.class
+com\cloudeagle\githubaccessreport\model\AccessReportResponse.class
+com\cloudeagle\githubaccessreport\model\Repository.class
